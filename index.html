@@ -4,10 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101426">
-  <title>Snack Tycoon — v0.0.0</title>
+  <title>Snack Tycoon — v0.0.1</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="winterBanner" class="winter-banner" role="timer" aria-live="off">
+    <span class="winter-title">❄️ <span id="winterLabel">Winter Event starts in</span></span>
+    <div id="winterClock" class="winter-clock">
+      <div><strong id="cdDays">00</strong><small>days</small></div>
+      <div><strong id="cdHours">00</strong><small>hours</small></div>
+      <div><strong id="cdMins">00</strong><small>min</small></div>
+      <div><strong id="cdSecs">00</strong><small>sec</small></div>
+    </div>
+    <span class="winter-date">Dec 19, 2026 · 12:00 PM EST</span>
+  </div>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
 
@@ -19,7 +29,7 @@
         <p>Tap coins. Crack boxes. Collect every snack.</p>
       </div>
     </div>
-    <span class="version-pill">v0.0.0 · First Serve</span>
+    <span class="version-pill">v0.0.1 · Winter Patch</span>
   </header>
 
   <main>
@@ -45,6 +55,7 @@
             <span class="coin-word">PRESS</span>
           </span>
         </button>
+        <p class="hint">Tip: press <kbd>Space</kbd> to tap, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to open boxes.</p>
         <p class="click-rate">Earn <strong>$<span id="clickValue">1</span></strong> per press</p>
 
         <div class="mini-stats">
@@ -55,6 +66,10 @@
           <div>
             <span>Boxes opened</span>
             <strong id="totalBoxes">0</strong>
+          </div>
+          <div>
+            <span>Best find</span>
+            <strong id="bestFind">—</strong>
           </div>
           <div>
             <span>Foods found</span>
@@ -100,7 +115,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>Snack Tycoon · Update v0.0.0</span>
+    <span>Snack Tycoon · Update v0.0.1</span>
     <span>Made for hungry collectors.</span>
   </footer>
 

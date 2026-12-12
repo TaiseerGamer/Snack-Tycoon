@@ -88,6 +88,7 @@ const defaultState = {
   money: 0,
   clicks: 0,
   boxesOpened: 0,
+  best: null,
   found: {}
 };
 
@@ -104,6 +105,7 @@ function loadState() {
       money: Math.max(0, Number(saved.money) || 0),
       clicks: Math.max(0, Number(saved.clicks) || 0),
       boxesOpened: Math.max(0, Number(saved.boxesOpened) || 0),
+      best: RARITY_ORDER.includes(saved.best) ? saved.best : null,
       found: saved.found && typeof saved.found === 'object' ? saved.found : {}
     };
   } catch {
@@ -135,6 +137,9 @@ function renderStats() {
   els.totalClicks.textContent = state.clicks.toLocaleString('en-US');
   els.totalBoxes.textContent = state.boxesOpened.toLocaleString('en-US');
   els.foundCount.textContent = totalFound();
+  const bestEl = $('bestFind');
+  bestEl.textContent = state.best ? RARITIES[state.best].name : '—';
+  bestEl.style.color = state.best ? RARITIES[state.best].color : '';
 
   document.querySelectorAll('.box-card').forEach((card) => {
     const box = BOXES.find((item) => item.id === card.dataset.boxId);
@@ -270,6 +275,7 @@ function openBox(boxId) {
 
     state.found[food.id] = (state.found[food.id] || 0) + 1;
     state.boxesOpened += 1;
+    if (!state.best || RARITY_ORDER.indexOf(rarity) > RARITY_ORDER.indexOf(state.best)) state.best = rarity;
     saveState();
 
     els.openingStage.classList.add('hidden');
@@ -326,7 +332,35 @@ els.overlay.addEventListener('click', (event) => {
 });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeResult();
+  if (isOpening || event.repeat) return;
+  if (event.code === 'Space') {
+    event.preventDefault();
+    pressCoin();
+  } else if (['1', '2', '3'].includes(event.key) && BOXES[Number(event.key) - 1]) {
+    openBox(BOXES[Number(event.key) - 1].id);
+  }
 });
+
+// Winter countdown: 19 Dec 2026, 12:00 PM EST (UTC-5) = 17:00 UTC
+const WINTER_START = Date.UTC(2026, 11, 19, 17, 0, 0);
+
+function updateCountdown() {
+  const banner = $('winterBanner');
+  const diff = WINTER_START - Date.now();
+  if (diff <= 0) {
+    banner.classList.add('live');
+    $('winterLabel').textContent = 'Winter Event is live!';
+    return;
+  }
+  const pad = (n) => String(n).padStart(2, '0');
+  const s = Math.floor(diff / 1000);
+  $('cdDays').textContent = pad(Math.floor(s / 86400));
+  $('cdHours').textContent = pad(Math.floor((s % 86400) / 3600));
+  $('cdMins').textContent = pad(Math.floor((s % 3600) / 60));
+  $('cdSecs').textContent = pad(s % 60);
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
 
 renderBoxes();
 renderAll();

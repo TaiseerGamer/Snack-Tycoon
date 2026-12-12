@@ -683,3 +683,18 @@ main,
     scroll-behavior: auto !important;
   }
 }
+
+/* v0.0.1 */
+.winter-banner{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:10px 16px;background:linear-gradient(90deg,#16325a,#1d4f86,#16325a);border-bottom:1px solid rgba(180,220,255,.25);color:#e8f4ff;font-size:.8rem}
+.winter-title{font-weight:700;letter-spacing:.03em}
+.winter-clock{display:flex;gap:8px}
+.winter-clock div{min-width:52px;padding:5px 8px;border-radius:9px;background:rgba(8,20,45,.55);text-align:center}
+.winter-clock strong{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.winter-clock small{font-size:.55rem;text-transform:uppercase;letter-spacing:.08em;color:#a9cdf0}
+.winter-date{color:#b9d8f5;font-size:.7rem}
+.winter-banner.live{background:linear-gradient(90deg,#1d6b5a,#2a9d8f,#1d6b5a)}
+.winter-banner.live .winter-clock,.winter-banner.live .winter-date{display:none}
+.hint{margin:0 0 8px;color:#7f889f;font-size:.68rem}
+kbd{padding:1px 6px;border:1px solid rgba(255,255,255,.2);border-radius:5px;background:rgba(255,255,255,.06);font:inherit;font-size:.66rem}
+.mini-stats{grid-template-columns:repeat(4,1fr)}
+@media (max-width:620px){.winter-clock div{min-width:44px}.hint{display:none}.mini-stats strong{font-size:.8rem}}
