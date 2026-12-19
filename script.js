@@ -31,6 +31,20 @@ const FOODS = [
   { id: 'croissant',name: 'Eternal Croissant',emoji: '🥐', rarity: 'legendary' }
 ];
 
+const EVENT_FOODS = [
+  { id: 'snowcone', name: 'Snow Cone',        emoji: '🍧', rarity: 'common',    event: 'winter' },
+  { id: 'cocoa',    name: 'Hot Cocoa',        emoji: '☕', rarity: 'uncommon',  event: 'winter' },
+  { id: 'ginger',   name: 'Gingerbread',      emoji: '🍪', rarity: 'rare',      event: 'winter' },
+  { id: 'fondue',   name: 'Frost Fondue',     emoji: '🫕', rarity: 'epic',      event: 'winter' },
+  { id: 'auroracake', name: 'Aurora Ice Cake', emoji: '🎂', rarity: 'legendary', event: 'winter' },
+  { id: 'candycane', name: 'Candy Cane',      emoji: '🍬', rarity: 'common',    event: 'part2' },
+  { id: 'cranpie',  name: 'Cranberry Pie',    emoji: '🥧', rarity: 'uncommon',  event: 'part2' },
+  { id: 'roast',    name: 'Festive Roast',    emoji: '🍗', rarity: 'rare',      event: 'part2' },
+  { id: 'starcookie', name: 'Star Cookie',    emoji: '⭐', rarity: 'epic',      event: 'part2' },
+  { id: 'goldtart', name: 'Golden Fruit Tart', emoji: '🏆', rarity: 'legendary', event: 'part2' }
+];
+FOODS.push(...EVENT_FOODS);
+
 const BOXES = [
   {
     id: 'cardboard',
@@ -51,12 +65,49 @@ const BOXES = [
   {
     id: 'golden',
     name: 'Golden Crate',
-    emoji: '🎁',
+    emoji: '👑',
     cost: 250,
     tagline: 'Top-shelf treats and legendary luck.',
     odds: { common: 15, uncommon: 30, rare: 32, epic: 18, legendary: 5 }
+  },
+  {
+    id: 'winter',
+    name: 'Winter Crate',
+    emoji: '🧊',
+    cost: 150,
+    event: 'winter',
+    tagline: 'Event-only snacks. Closes Jan 2.',
+    odds: { common: 35, uncommon: 30, rare: 22, epic: 10, legendary: 3 }
+  },
+  {
+    id: 'festive',
+    name: 'Festive Crate',
+    emoji: '🎁',
+    cost: 400,
+    event: 'part2',
+    tagline: 'Part 2 snacks with strong odds.',
+    odds: { common: 15, uncommon: 28, rare: 32, epic: 18, legendary: 7 }
   }
 ];
+
+const WINTER_START = Date.UTC(2026, 11, 19, 17, 0, 0);
+const PART2_START  = Date.UTC(2026, 11, 26, 17, 0, 0);
+const EVENT_END    = Date.UTC(2027, 0, 2, 17, 0, 0);
+
+const timeOverride = new URLSearchParams(location.search).get('now');
+const clockOffset = timeOverride && !isNaN(Date.parse(timeOverride)) ? Date.parse(timeOverride) - Date.now() : 0;
+const now = () => Date.now() + clockOffset;
+
+function eventLive(kind) {
+  const t = now();
+  if (kind === 'winter') return t >= WINTER_START && t < EVENT_END;
+  if (kind === 'part2') return t >= PART2_START && t < EVENT_END;
+  return true;
+}
+
+function clickValue() {
+  return eventLive('part2') ? 2 : 1;
+}
 
 const STORAGE_KEY = 'snack-tycoon-save-v0';
 const $ = (id) => document.getElementById(id);
@@ -128,6 +179,8 @@ function formatMoney(value) {
   return '$' + Math.floor(value).toLocaleString('en-US');
 }
 
+function baseFoods() { return FOODS; }
+
 function totalFound() {
   return FOODS.filter((food) => state.found[food.id] > 0).length;
 }
@@ -137,6 +190,7 @@ function renderStats() {
   els.totalClicks.textContent = state.clicks.toLocaleString('en-US');
   els.totalBoxes.textContent = state.boxesOpened.toLocaleString('en-US');
   els.foundCount.textContent = totalFound();
+  $('totalFoods').textContent = FOODS.length;
   const bestEl = $('bestFind');
   bestEl.textContent = state.best ? RARITIES[state.best].name : '—';
   bestEl.style.color = state.best ? RARITIES[state.best].color : '';
@@ -155,9 +209,10 @@ function renderBoxes() {
     }).join('');
 
     return `
-      <div class="box-card" data-box-id="${box.id}">
+      <div class="box-card${box.event ? ' event-box ' + box.event : ''}" data-box-id="${box.id}">
         <div class="box-emoji" aria-hidden="true">${box.emoji}</div>
         <h3 class="box-name">${box.name}</h3>
+        ${box.event ? '<span class="event-tag">Event</span>' : ''}
         <p class="box-tagline">${box.tagline}</p>
         <div class="odds-bar" aria-label="Rarity odds">${oddsBar}</div>
         <p class="box-price">${formatMoney(box.cost)}</p>
@@ -189,6 +244,7 @@ function renderCollection() {
         <div class="food-emoji" aria-hidden="true">${unlocked ? food.emoji : '❓'}</div>
         <p class="food-name">${unlocked ? food.name : '???'}</p>
         <span class="food-rarity">${rarity.name}</span>
+        ${food.event ? '<span class="food-event">Event</span>' : ''}
       </div>
     `;
   }).join('');
@@ -197,7 +253,8 @@ function renderCollection() {
 function pressCoin(event) {
   if (isOpening) return;
 
-  state.money += 1;
+  const gain = clickValue();
+  state.money += gain;
   state.clicks += 1;
   renderStats();
   saveState();
@@ -209,7 +266,7 @@ function pressCoin(event) {
   const rect = els.coin.getBoundingClientRect();
   const x = event && event.clientX ? event.clientX : rect.left + rect.width / 2;
   const y = event && event.clientY ? event.clientY : rect.top + rect.height / 2;
-  spawnFloat(x, y, '+$1');
+  spawnFloat(x, y, '+$' + gain);
 }
 
 function spawnFloat(x, y, text) {
@@ -248,6 +305,11 @@ function openBox(boxId) {
   const box = BOXES.find((item) => item.id === boxId);
   if (!box) return;
 
+  if (box.event && !eventLive(box.event)) {
+    showToast(`${box.name} is not available right now.`);
+    return;
+  }
+
   if (state.money < box.cost) {
     const missing = box.cost - state.money;
     showToast(`You need ${formatMoney(missing)} more for the ${box.name}.`);
@@ -268,7 +330,7 @@ function openBox(boxId) {
 
   window.setTimeout(() => {
     const rarity = rollRarity(box.odds);
-    const pool = FOODS.filter((food) => food.rarity === rarity);
+    const pool = FOODS.filter((food) => food.rarity === rarity && (box.event ? food.event === box.event : !food.event));
     const food = pool[Math.floor(Math.random() * pool.length)];
     const isNew = !state.found[food.id];
     const rarityInfo = RARITIES[rarity];
@@ -341,26 +403,98 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-// Winter countdown: 19 Dec 2026, 12:00 PM EST (UTC-5) = 17:00 UTC
-const WINTER_START = Date.UTC(2026, 11, 19, 17, 0, 0);
+const pad = (n) => String(n).padStart(2, '0');
 
-function updateCountdown() {
-  const banner = $('winterBanner');
-  const diff = WINTER_START - Date.now();
-  if (diff <= 0) {
-    banner.classList.add('live');
-    $('winterLabel').textContent = 'Winter Event is live!';
-    return;
-  }
-  const pad = (n) => String(n).padStart(2, '0');
-  const s = Math.floor(diff / 1000);
-  $('cdDays').textContent = pad(Math.floor(s / 86400));
-  $('cdHours').textContent = pad(Math.floor((s % 86400) / 3600));
-  $('cdMins').textContent = pad(Math.floor((s % 3600) / 60));
-  $('cdSecs').textContent = pad(s % 60);
+function splitTime(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
 }
-updateCountdown();
-setInterval(updateCountdown, 1000);
+
+function shortTime(ms) {
+  const t = splitTime(ms);
+  return `${t.d}d ${pad(t.h)}h ${pad(t.m)}m ${pad(t.s)}s`;
+}
+
+function updateEvent() {
+  const t = now();
+  const banner = $('winterBanner');
+  let target = null;
+
+  banner.classList.remove('live', 'ended');
+  $('winterClock').style.display = '';
+  $('winterDate').style.display = '';
+
+  if (t < WINTER_START) {
+    target = WINTER_START;
+    $('winterLabel').textContent = 'Winter Event starts in';
+    $('winterDate').textContent = 'Dec 19, 2026 · 12:00 PM EST';
+  } else if (t < EVENT_END) {
+    target = EVENT_END;
+    banner.classList.add('live');
+    $('winterLabel').textContent = t >= PART2_START ? 'Winter Event Part 2 is live! Ends in' : 'Winter Event is live! Ends in';
+    $('winterDate').textContent = 'Jan 2, 2027 · 12:00 PM EST';
+    $('winterClock').style.display = '';
+    $('winterDate').style.display = '';
+  } else {
+    banner.classList.add('ended');
+    $('winterLabel').textContent = 'Winter Event has ended. Thanks for playing!';
+    $('winterClock').style.display = 'none';
+    $('winterDate').style.display = 'none';
+  }
+
+  if (target) {
+    const p = splitTime(target - t);
+    $('cdDays').textContent = pad(p.d);
+    $('cdHours').textContent = pad(p.h);
+    $('cdMins').textContent = pad(p.m);
+    $('cdSecs').textContent = pad(p.s);
+  }
+
+  const p1 = $('part1Time');
+  const p2 = $('part2Time');
+  const status = $('eventStatus');
+
+  if (t < WINTER_START) {
+    p1.textContent = 'Starts in ' + shortTime(WINTER_START - t);
+    p2.textContent = 'Starts in ' + shortTime(PART2_START - t);
+    status.textContent = 'Upcoming';
+    status.className = 'event-status';
+  } else if (t < EVENT_END) {
+    p1.textContent = 'Live · ends in ' + shortTime(EVENT_END - t);
+    p2.textContent = t < PART2_START ? 'Starts in ' + shortTime(PART2_START - t) : 'Live · ends in ' + shortTime(EVENT_END - t);
+    status.textContent = 'Live';
+    status.className = 'event-status live';
+  } else {
+    p1.textContent = 'Ended';
+    p2.textContent = 'Ended';
+    status.textContent = 'Ended';
+    status.className = 'event-status ended';
+  }
+
+  $('part1Card').classList.toggle('active', eventLive('winter'));
+  $('part2Card').classList.toggle('active', eventLive('part2'));
+
+  document.querySelectorAll('.box-card').forEach((card) => {
+    const box = BOXES.find((item) => item.id === card.dataset.boxId);
+    if (!box || !box.event) return;
+    const open = eventLive(box.event);
+    card.classList.toggle('closed', !open);
+    const btn = card.querySelector('.buy-button');
+    if (open) {
+      btn.textContent = 'Open box';
+    } else if (t >= EVENT_END) {
+      btn.textContent = 'Event ended';
+    } else {
+      const start = box.event === 'winter' ? WINTER_START : PART2_START;
+      btn.textContent = 'Opens in ' + shortTime(start - t);
+    }
+  });
+
+  const rate = document.getElementById('clickValue');
+  if (rate) rate.textContent = clickValue();
+}
 
 renderBoxes();
 renderAll();
+updateEvent();
+setInterval(updateEvent, 1000);
