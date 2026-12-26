@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101426">
-  <title>Snack Tycoon — v0.0.2</title>
+  <title>Snack Tycoon — v0.1.0</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -32,7 +32,7 @@
         <p>Tap coins. Crack boxes. Collect every snack.</p>
       </div>
     </div>
-    <span class="version-pill">v0.0.2 · Winter Event</span>
+    <span class="version-pill">v0.1.0 · Kitchen Update</span>
   </header>
 
   <main>
@@ -58,8 +58,8 @@
             <span class="coin-word">PRESS</span>
           </span>
         </button>
-        <p class="hint">Tip: press <kbd>Space</kbd> to tap, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to open boxes.</p>
-        <p class="click-rate">Earn <strong>$<span id="clickValue">1</span></strong> per press</p>
+        <p class="hint">Tip: press <kbd>Space</kbd> to tap, <kbd>1</kbd>–<kbd>6</kbd> to open boxes.</p>
+        <p class="click-rate">Earn <strong>$<span id="clickValue">1</span></strong> per press · <strong>$<span id="perSec">0</span></strong>/sec</p>
 
         <div class="mini-stats">
           <div>
@@ -94,10 +94,33 @@
       </article>
     </section>
 
+    <section class="duo-grid">
+      <article class="panel upgrade-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">New in v0.1.0</p>
+            <h2>Kitchen Upgrades</h2>
+          </div>
+        </div>
+        <div id="upgrades" class="upgrade-list"></div>
+      </article>
+
+      <article class="panel ach-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">New in v0.1.0</p>
+            <h2>Achievements</h2>
+          </div>
+          <span id="achCount" class="event-status">0/0</span>
+        </div>
+        <div id="achievements" class="ach-list"></div>
+      </article>
+    </section>
+
     <section class="panel event-panel">
       <div class="panel-heading">
         <div>
-          <p class="eyebrow">Limited time · v0.0.2</p>
+          <p class="eyebrow">Limited time event</p>
           <h2>Winter Event</h2>
         </div>
         <span id="eventStatus" class="event-status">Upcoming</span>
@@ -133,6 +156,10 @@
           <span class="key legendary">Legendary</span>
         </div>
       </div>
+      <div class="toolbar">
+        <div id="filters" class="filters"></div>
+        <button id="sellDupes" class="ghost-button" type="button">Sell duplicates</button>
+      </div>
       <div id="collection" class="collection-grid"></div>
 
       <div class="collection-footer">
@@ -143,7 +170,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>Snack Tycoon · Update v0.0.2</span>
+    <span>Snack Tycoon · Update v0.1.0</span>
     <span>Made for hungry collectors.</span>
   </footer>
 
@@ -164,6 +191,7 @@
         <div id="resultEmoji" class="result-emoji" aria-hidden="true">🍕</div>
         <h2 id="resultName">Pizza</h2>
         <p id="resultText" class="result-text">A new snack joins your shelf!</p>
+        <button id="resultSell" class="secondary-button hidden" type="button">Sell duplicate</button>
         <button id="resultClose" class="primary-button" type="button">Add to collection</button>
       </div>
     </div>
